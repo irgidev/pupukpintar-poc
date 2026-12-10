@@ -115,7 +115,7 @@
         <svg viewBox="0 0 24 24" class="ikon" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <h1 class="judul-layar">Peta Hara Wilayah</h1>
-      <p class="subjudul-layar">Gambar batas petak Anda di peta agar luas dan bentuknya persis, atau pilih unit lahan SAFRONS.</p>
+      <p class="subjudul-layar">Pilih unit lahan yang cocok dengan lokasi petak Anda, nilai pH dan haranya terisi otomatis.</p>
       <div class="medan">
         <label for="cari-unit">Cari nama daerah</label>
         <input id="cari-unit" type="search" placeholder="contoh, Bogor, Cikeas, Nanggung" autocomplete="off">
@@ -133,14 +133,13 @@
         <p class="keadaan-muat" id="peta-muat">Memuat peta&hellip;</p>
         <p class="keadaan-galat" id="peta-galat" hidden>Peta gagal dimuat. <button class="tautan" id="peta-coba-lagi">Coba lagi</button></p>
       </div>
-      <div id="info-unit" class="info-unit" role="status">Ketuk peta atau pilih unit dari daftar. Arahkan kursor ke peta untuk melihat nama unit.</div>
+      <div id="info-unit" class="info-unit" role="status">Ketuk peta atau pilih unit dari daftar untuk melihat ringkasannya.</div>
       <div class="legenda" aria-label="Legenda warna pH">
-        <span class="chip-legend" style="background:#E4B84C"></span> Masam (pH di bawah 5,0)
-        <span class="chip-legend" style="background:#E9CC7A"></span> Agak masam
-        <span class="chip-legend" style="background:#B9CF9E"></span> Setengah masam
-        <span class="chip-legend" style="background:#7FB58A"></span> Netral ke subur
+        <span class="legenda-butir"><span class="chip-legend" style="background:#E4B84C"></span> Masam (pH di bawah 5,0)</span>
+        <span class="legenda-butir"><span class="chip-legend" style="background:#E9CC7A"></span> Agak masam</span>
+        <span class="legenda-butir"><span class="chip-legend" style="background:#B9CF9E"></span> Setengah masam</span>
+        <span class="legenda-butir"><span class="chip-legend" style="background:#7FB58A"></span> Netral ke subur</span>
       </div>
-      <p class="catatan-kecil tengah">Kanvas vektor 191 area SAFRONS, bekerja penuh tanpa internet.</p>
       <div id="peta-detail" class="kartu" hidden><!-- detail area atau petak terpilih --></div>
     </section>
 

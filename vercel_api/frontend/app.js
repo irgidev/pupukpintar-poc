@@ -195,6 +195,27 @@ function chipHara(l) {
     <span class="chip-hara ${kelasChip(sK)}">K ${sK}</span>`;
 }
 
+function kelasBand(band) {
+  const b = String(band || "").toLowerCase();
+  if (b.includes("rendah")) return "chip-sr";
+  if (b.includes("sedang")) return "chip-s";
+  return "chip-st";
+}
+
+function chipBand(p) {
+  return `
+    <span class="chip-hara ${kelasBand(p.n_band)}">N ${p.n_band}</span>
+    <span class="chip-hara ${kelasBand(p.p_band)}">P ${p.p_band}</span>
+    <span class="chip-hara ${kelasBand(p.k_band)}">K ${p.k_band}</span>`;
+}
+
+function ringkasInfoUnit(p) {
+  const ket = p.nodata
+    ? "Unit ini belum memiliki data hara pada peta sumbernya."
+    : `pH ${desimal(p.pH)} · N ${p.n_band} · P ${p.p_band} · K ${p.k_band} · ${p.tekstur}`;
+  return `<strong>${p.nama}</strong><span class="ket-info">${ket}</span>`;
+}
+
 function badgeVerifikasi(status) {
   if (!status || status === "menunggu") return `<span class="status-verifikasi sv-menunggu">Menunggu verifikasi penyuluh</span>`;
   if (status === "disetujui") return `<span class="status-verifikasi sv-disetujui">Disetujui penyuluh</span>`;
@@ -452,15 +473,15 @@ function pasangInteraksiPeta() {
     const tip = $("#peta-tooltip");
     if (!jalur) {
       tip.hidden = true;
-      $("#info-unit").textContent = "Arahkan kursor ke peta untuk melihat nama unit.";
+      $("#info-unit").textContent = "Ketuk peta atau pilih unit dari daftar untuk melihat ringkasannya.";
       return;
     }
     const p = petaData.features[Number(jalur.dataset.idx)].properties;
-    const ket = p.nodata ? "tanpa data" : `pH ${desimal(p.pH)} · N ${p.n_band} · P ${p.p_band} · K ${p.k_band}`;
-    $("#info-unit").textContent = `Unit: ${p.nama} (${ket})`;
+    $("#info-unit").innerHTML = ringkasInfoUnit(p);
     const wadah = svgPeta.parentElement.getBoundingClientRect();
-    tip.textContent = p.nama;
-    tip.style.left = (e.clientX - wadah.left + 12) + "px";
+    tip.textContent = p.nodata ? p.nama + " (tanpa data)" : p.nama;
+    const maksKiri = wadah.width - tip.offsetWidth - 4;
+    tip.style.left = Math.max(4, Math.min(e.clientX - wadah.left + 12, maksKiri)) + "px";
     tip.style.top = (e.clientY - wadah.top + 12) + "px";
     tip.hidden = false;
   });
@@ -560,15 +581,16 @@ function pilihUnit(idx) {
   w2.innerHTML = `
     <p class="label-kecil">UNIT LAHAN TERPILIH</p>
     <p style="font-weight:800; color:var(--hijau-900); font-size:17px">${p.nama}</p>
-    <p style="font-weight:700; margin-bottom:6px">pH ${desimal(p.pH)} · N ${p.n_band} · P ${p.p_band} · K ${p.k_band} · ${p.tekstur}</p>
-    <p class="teks-abu">Unit lanskap ${p.unit || ""} dengan lereng ${p.lereng || "-"} persen. Peta diperbesar ke unit ini agar bentuknya terlihat. Isi luas petak Anda yang berada di unit ini, lalu simpan.</p>
+    <div style="margin:6px 0 4px">${chipBand(p)}</div>
+    <p class="catatan-kecil" style="margin-bottom:10px">pH ${desimal(p.pH)} · ${p.tekstur}${p.lereng ? " · lereng " + p.lereng + " persen" : ""}</p>
+    <p class="teks-abu">Peta diperbesar ke unit ini agar bentuknya terlihat. Isi nama dan luas petak Anda yang berada di dalam unit ini, lalu simpan.</p>
     <div class="dua-kolom" style="margin-top:12px">
       <div class="medan">
-        <label for="area-nama">Nama lahan Anda</label>
+        <label for="area-nama">Nama lahan</label>
         <input id="area-nama" type="text" placeholder="contoh, Sawah ${p.nama}">
       </div>
       <div class="medan">
-        <label for="area-luas">Luas petak Anda (ha)</label>
+        <label for="area-luas">Luas petak (ha)</label>
         <input id="area-luas" type="number" step="0.05" min="0.05" max="10" value="0.75">
       </div>
     </div>
@@ -989,9 +1011,10 @@ function renderProfil() {
   const w = $("#profil-model");
   fetch("/model/info").then(r => r.json()).then(m => {
     w.innerHTML = `
-      <p>Model: Random Forest Regressor, dilatih dari ${Number(m.n_data).toLocaleString("id-ID")} baris data proxy tabel resmi.</p>
-      <p>Agreement (rentang pakar, uji silang 5-fold): <strong>${String(m.cv.agreement_persen).replace(".", ",")}%</strong> · holdout 20%: <strong>${String(m.holdout.agreement_persen).replace(".", ",")}%</strong></p>
-      <p>MAE: N ${m.cv.mae_kg.Dosis_N} · P ${m.cv.mae_kg.Dosis_P} · K ${m.cv.mae_kg.Dosis_K} kg/ha</p>`;
+      <p>Model: <strong>Random Forest Regressor</strong>, dilatih dari ${Number(m.n_data).toLocaleString("id-ID")} baris data proxy tabel resmi.</p>
+      <div class="baris-metrik"><span>Agreement, uji silang 5-fold</span><strong>${String(m.cv.agreement_persen).replace(".", ",")} persen</strong></div>
+      <div class="baris-metrik"><span>Agreement, data uji terpisah 20 persen</span><strong>${String(m.holdout.agreement_persen).replace(".", ",")} persen</strong></div>
+      <div class="baris-metrik"><span>MAE per unsur</span><strong>N ${desimal(m.cv.mae_kg.Dosis_N)} · P ${desimal(m.cv.mae_kg.Dosis_P)} · K ${desimal(m.cv.mae_kg.Dosis_K)} kg/ha</strong></div>`;
   }).catch(() => {
     w.textContent = "Metrik model tidak terjangkau saat ini.";
   });
