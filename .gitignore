@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+~$*
+*.tmp
+.vercel
+.env*
+video_demo/
+bahan_presentasi/
+laporan/
+presentasi/
+*.zip
